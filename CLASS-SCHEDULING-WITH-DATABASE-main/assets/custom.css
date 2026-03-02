@@ -1,0 +1,82 @@
+/* Shared custom styles for offline modules */
+
+/* body background and typography */
+body {
+    padding: 30px;
+    background: linear-gradient(135deg, #f3e5f5 0%, #e3f2fd 100%);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* cards with elevated shadow and lift effect */
+.uk-card {
+    position: relative;
+    border-radius: 12px;
+    border-top: 5px solid transparent;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    background: white;
+    transition: transform .2s;
+}
+.uk-card:hover {
+    transform: translateY(-3px);
+}
+/* decorative gradient strip at top of each card */
+.uk-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #8e44ad, #6f42c1);
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+/* gradient text for headers */
+.header-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, #8e44ad, #6f42c1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* form inputs and selects */
+.uk-input, .uk-select {
+    border: 2px solid #8e44ad;
+    height: 45px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: box-shadow .2s;
+}
+.uk-input:focus, .uk-select:focus {
+    box-shadow: 0 0 8px rgba(142,68,173,0.5);
+    outline:none;
+}
+
+/* buttons with gradient and hover lift */
+.uk-button, .btn-blue, .btn-scan {
+    background: linear-gradient(90deg, #8e44ad, #6f42c1) !important;
+    color: white !important;
+    border: none !important;
+    transition: background .3s, transform .2s;
+}
+.uk-button:hover, .btn-blue:hover, .btn-scan:hover {
+    background: linear-gradient(90deg, #6f42c1, #8e44ad) !important;
+    transform: translateY(-1px);
+}
+
+/* table styling improvements */
+.uk-table tbody tr:nth-child(even) { background: #fafafa; }
+.uk-table tr:hover { background: #e8eaf6; }
+th { background: #1e272e !important; color: white !important; text-align: center !important; font-weight: 700; }
+
+/* timetable slots */
+.time-slot:hover { background: #f0f7ff; box-shadow: inset 0 0 5px rgba(0,0,0,0.1); }
+.time-slot:empty::before { content: "-"; color: #ccc; }
+
+/* smaller utilities */
+.uk-form-label { font-weight: 700; color: #333; }
+
+/* additional spacing for headers */
+.uk-card .header-title + * { margin-top: 15px; }

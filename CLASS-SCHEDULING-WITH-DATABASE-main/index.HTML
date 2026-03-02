@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="cache-control" content="no-store" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCHED PRO - Dashboard</title>
+    <link rel="stylesheet" href="assets/uikit/css/uikit.min.css" />
+    <style>
+        :root {
+            --sidebar-bg-start: #4a148c;
+            --sidebar-bg-end: #6a1b9a;
+            --accent: #8e44ad;
+            --accent-dark: #6f42c1;
+            --sidebar-text: #ffffff;
+            --sidebar-hover: rgba(255,255,255,0.1);
+        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; }
+        
+        .layout { display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR STYLING */
+        .sidebar { width: 280px; background: linear-gradient(180deg, var(--sidebar-bg-start), var(--sidebar-bg-end)); color: var(--sidebar-text); display: flex; flex-direction: column; transition: 0.3s; }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h1 { font-size: 1.6rem; font-weight: 800; color: var(--sidebar-text); margin: 0; letter-spacing: 1px; }
+        .sidebar-header small { display: block; font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+        .uk-nav-default > li > a { color: var(--sidebar-text); font-size: 0.95rem; padding: 12px 20px; font-weight: 500; }
+        .uk-nav-default > li > a:hover { color: white; background: var(--sidebar-hover); }
+        .uk-nav-default > li > a.uk-active { background: var(--accent-dark); color: white; }
+        .nav-header { font-weight: 700 !important; color: var(--sidebar-text) !important; cursor: pointer; }
+
+        .uk-nav-sub { padding-left: 15px; background: rgba(0,0,0,0.1); }
+        .uk-nav-sub li a { padding: 10px 20px !important; }
+
+        /* MAIN CONTENT AREA */
+        .main-content { flex: 1; display: flex; flex-direction: column; background: #fff; }
+        .top-bar { height: 60px; background: white; border-bottom: 1px solid #eee; display: flex; align-items: center; padding: 0 30px; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* BINURA NA ANG RESET BUTTON CONTAINER DITO */
+    </style>
+</head>
+<body>
+
+    <div class="layout">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>School Scheduling</h1>
+                <small>System Active: February 2026</small>
+            </div>
+            
+            <ul class="uk-nav uk-nav-default uk-margin-top" uk-nav>
+                <li class="uk-parent uk-open">
+                    <a href="#" class="nav-header">DASHBOARD ▼</a>
+                    <ul class="uk-nav-sub">
+                        <li><a href="#" onclick="loadModule('module1.html')" uk-icon="icon: file-edit">Section Creation</a></li>
+                        <li><a href="#" onclick="loadModule('module2.html')" uk-icon="icon: table">Class Timetable</a></li>
+                        <li><a href="#" onclick="loadModule('module3.html')" uk-icon="icon: thumbnails">Room Assignment</a></li>
+                        <li><a href="#" onclick="loadModule('module4.html')" uk-icon="icon: user">Teacher Loading</a></li>
+                        <li><a href="#" onclick="loadModule('module5.html')" uk-icon="icon: warning">Conflict Detection</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="uk-text-meta" style="color:#888; font-size:0.9rem;">
+                    System Active: <span id="system-date">February 2026</span>
+                    | <span id="db-status">Checking DB... </span>
+                    <span id="offline-badge" style="display:none; background:#ff6b6b; color:white; padding:2px 8px; border-radius:4px; font-weight:700; margin-left:10px;">OFFLINE MODE</span>
+                </div>
+            </div>
+            <!-- iframe src is appended with timestamp to bust cache when reloading modules -->
+    <iframe id="content-frame" src="module1.html" ></iframe>
+        </div>
+    </div>
+
+    <script>
+        // Global offline mode flag
+        window.APP_OFFLINE = false;
+        
+        function setOfflineMode(offline) {
+            window.APP_OFFLINE = offline;
+            const badge = document.getElementById('offline-badge');
+            if (badge) badge.style.display = offline ? 'inline-block' : 'none';
+        }
+    </script>
+
+    <script src="assets/uikit/js/uikit.min.js"></script>
+    <script src="assets/uikit/js/uikit-icons.min.js"></script>
+    <script>
+        // globally override notification to avoid full‑screen blocking
+        UIkit.notification = (function(orig) {
+            return function(opts) {
+                if (typeof opts === 'string') opts = {message: opts};
+                opts = Object.assign({pos: 'top-right', timeout: 3000}, opts);
+                // close other messages so they don't pile up and cover the page
+                try { UIkit.notification.closeAll(); } catch(e) {}
+                return orig(opts);
+            };
+        })(UIkit.notification);
+    </script>
+
+    <script>
+        function loadModule(url) {
+            // append a timestamp query to force reload and avoid stale pages from browser cache
+            const frame = document.getElementById('content-frame');
+            const sep = url.includes('?') ? '&' : '?';
+            frame.src = url + sep + 't=' + Date.now();
+            try {
+                localStorage.setItem('lastModule', url);
+            } catch(e) {
+                console.warn('Local storage unavailable', e);
+            }
+        }
+
+        // Default: Load Overview on start (or recall last viewed module)
+        window.onload = function() {
+            const lastModule = localStorage.getItem('lastModule');
+            if(lastModule) {
+                loadModule(lastModule);
+            } else {
+                loadModule('module1.html');
+            }
+            // check database connection status
+            fetch('check_db.php')
+                .then(r => r.json())
+                .then(obj => {
+                    const status = document.getElementById('db-status');
+                    if (!status) return;
+                    if (obj.success) {
+                        status.textContent = 'DB connected (' + obj.tables.length + ' tables)';
+                        setOfflineMode(false);
+                        // if we have an offline sync helper, try flushing pending data
+                        if (typeof attemptSync === 'function') {
+                            attemptSync();
+                        }
+                    } else {
+                        status.textContent = 'DB error: ' + obj.error;
+                        setOfflineMode(true);
+                    }
+                })
+                .catch(e => {
+                    const status = document.getElementById('db-status');
+                    if(status) status.textContent = 'DB check failed';
+                    setOfflineMode(true);
+                    console.error('DB status error', e);
+                });
+        };
+    </script>
+</body>
+</html>

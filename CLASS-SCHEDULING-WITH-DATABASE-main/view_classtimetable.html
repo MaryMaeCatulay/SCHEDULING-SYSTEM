@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Class Timetable</title>
+    <link rel="stylesheet" href="assets/uikit/css/uikit.min.css" />
+    <link rel="stylesheet" href="assets/custom.css" />
+    <style>
+        .header-title { margin-bottom: 25px; font-size: 2em; font-weight: 700; color: #8e44ad; }
+        .uk-table th, .uk-table td { text-align: center; vertical-align: middle; }
+        .uk-label { background: #8e44ad; color: #fff; border-radius: 4px; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="uk-container uk-margin-large-top">
+        <div class="header-title">View Class Timetable</div>
+        <button class="uk-button uk-button-primary uk-margin-bottom" onclick="loadClassTimetable()">Refresh</button>
+        <table class="uk-table uk-table-divider uk-table-striped uk-table-hover">
+            <thead>
+                <tr>
+                    <th>SECTION</th>
+                    <th>YEAR LEVEL</th>
+                    <th>SUBJECT</th>
+                    <th>ROOM</th>
+                    <th>TEACHER</th>
+                    <th>DAY</th>
+                    <th>START TIME</th>
+                    <th>END TIME</th>
+                </tr>
+            </thead>
+            <tbody id="classTimetableBody">
+                <!-- Timetable rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+    <script src="assets/uikit/js/uikit.min.js"></script>
+    <script src="assets/app-offline.js"></script>
+    <script>
+        const API_URL = 'api_schedule.php';
+        window.onload = function() {
+            loadClassTimetable();
+        };
+        function loadClassTimetable() {
+            fetch(API_URL + '?action=getScheduleAll')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('classTimetableBody');
+                    tbody.innerHTML = '';
+                    if (data && data.success && Array.isArray(data.data)) {
+                        if (data.data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="8">No timetable data found.</td></tr>';
+                        } else {
+                            data.data.forEach(row => {
+                                tbody.innerHTML += `
+                                    <tr>
+                                        <td><span class="uk-label">${row.section_code || ''}</span></td>
+                                        <td>${row.year_level || ''}</td>
+                                        <td>${row.subject_name || ''}</td>
+                                        <td>${row.room_number || ''}</td>
+                                        <td>${row.faculty_name || ''}</td>
+                                        <td>${row.schedule_day || row.day || ''}</td>
+                                        <td>${row.time_start || ''}</td>
+                                        <td>${row.time_end || ''}</td>
+                                    </tr>
+                                `;
+                            });
+                        }
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="8">No timetable data found.</td></tr>';
+                    }
+                })
+                .catch(err => {
+                    const tbody = document.getElementById('classTimetableBody');
+                    tbody.innerHTML = '<tr><td colspan="8">Error loading timetable.</td></tr>';
+                });
+        }
+    </script>
+</body>
+</html>
